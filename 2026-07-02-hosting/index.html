@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Personal Dashboard v2</title>
+<style>
+:root{
+  --bg:#0f1115; --bg2:#14171e; --card:#181c25; --card2:#1f242f;
+  --line:#262c38; --text:#e8ebf0; --dim:#8b93a3; --faint:#5a6272;
+  --accent:#6ee7b7; --accent2:#7c9cf5; --warn:#f5b97c; --bad:#f57c7c;
+  --purple:#b48cf5; --pink:#f58cc8; --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));min-height:100vh}
+.header{position:sticky;top:0;z-index:40;background:rgba(15,17,21,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.header h1{font-size:17px;font-weight:700;flex:1}
+.streak-badge{font-size:13px;color:var(--warn);font-weight:600;white-space:nowrap}
+.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 10px;font-size:15px;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:520px){.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}}
+button.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;font-weight:500}
+button.btn:active{transform:scale(.97)}
+button.btn.primary{background:var(--accent);color:#08120d;border:none;font-weight:700}
+button.btn.small{padding:5px 10px;font-size:12px}
+button.btn.danger{color:var(--bad)}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;font-size:14px;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+textarea{resize:vertical;min-height:56px}
+label.fld{display:block;font-size:11px;color:var(--dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.metric{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.metric-label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.metric-value{font-size:22px;font-weight:700;margin-top:3px}
+.metric-unit{font-size:12px;color:var(--dim);font-weight:500}
+.metric-sub{font-size:11px;color:var(--faint);margin-top:2px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(20,23,30,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;background:none;border:none;color:var(--faint);padding:9px 2px 7px;font-size:10.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar button .ti{font-size:20px;line-height:1}
+.tabbar button.active{color:var(--accent)}
+.subtabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.subtabs button{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:500}
+.subtabs button.active{background:var(--accent);color:#08120d;border-color:var(--accent);font-weight:700}
+.habit{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.habit .hchk{width:24px;height:24px;border-radius:8px;border:2px solid var(--faint);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.habit.done .hchk{background:var(--accent);border-color:var(--accent);color:#08120d}
+.habit.done .hname{text-decoration:line-through;color:var(--dim)}
+.habit .hname{flex:1;font-size:14px}
+.habit .hstreak{font-size:12px;color:var(--warn)}
+.bottles{display:flex;gap:8px;flex-wrap:wrap}
+.bottle{font-size:26px;cursor:pointer;opacity:.25;transition:opacity .15s}
+.bottle.full{opacity:1}
+.entry{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:13px}
+.entry .en{flex:1}
+.entry .et{color:var(--faint);font-size:11px}
+.entry .ex{color:var(--faint);cursor:pointer;padding:2px 6px}
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.macro{margin-bottom:10px}
+.macro .mrow{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:4px}
+.bar{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.bar>div{height:100%;border-radius:4px;transition:width .3s}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--dim);margin:2px}
+.pill.hot{background:rgba(245,185,124,.15);border-color:var(--warn);color:var(--warn)}
+.setrow{display:grid;grid-template-columns:34px 1fr 1fr 34px;gap:8px;align-items:center;margin-bottom:6px}
+.setrow .sn{font-size:12px;color:var(--faint);text-align:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:24px;font-size:13px;z-index:100;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:600px){.modal-bg{align-items:center}}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:86vh;overflow-y:auto;padding:20px}
+@media(min-width:600px){.modal{border-radius:18px}}
+.modal h3{font-size:16px;margin-bottom:14px}
+.dnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dnav .dtitle{font-size:15px;font-weight:700}
+.dnav .dsub{font-size:11px;color:var(--dim);text-align:center}
+.insight{padding:11px 13px;background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:10px;margin-bottom:8px;font-size:13.5px;line-height:1.45}
+.insight.good{border-left-color:var(--accent)}
+.insight.warn{border-left-color:var(--warn)}
+.insight.bad{border-left-color:var(--bad)}
+.corr-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
+.corr-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.corr-title{font-size:13.5px;font-weight:600}
+.corr-r{font-size:15px;font-weight:700}
+.corr-sub{font-size:11.5px;color:var(--dim);margin-bottom:8px;line-height:1.4}
+svg text{font-family:inherit}
+.delta-up{color:var(--accent)} .delta-down{color:var(--bad)} .delta-flat{color:var(--dim)}
+.empty{color:var(--faint);font-size:13px;text-align:center;padding:14px 0}
+a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1 id="hdr-title">Personal Dashboard</h1>
+  <span class="streak-badge" id="streak-badge"></span>
+  <button class="icon-btn" id="btn-sync" title="Sync from file">↻</button>
+  <button class="icon-btn" id="btn-settings" title="Settings">⚙️</button>
+</div>
+<div class="wrap" id="main"></div>
+<div class="tabbar" id="tabbar"></div>
+<div id="modal-root"></div>
+<script>
+'use strict';
+/* ===================== State & persistence (same contract as v1) ===================== */
+const STORAGE_KEY = 'personal_dashboard_v1'; // shared with v1 so data carries over
+const DEFAULT_DATA = {
+  version: 1, startDate: null, lastEndDay: null, currentStreak: 0, longestStreak: 0,
+  config: { units:'metric', weightUnit:'lb', calorieGoal:2150, proteinGoal:160, carbsGoal:220, fatGoal:60, waterGoal:128, bodyFatGoal:10, bmrEstimate:1700, muscleMassGoal:null, stepsGoal:10000 },
+  days: {}, habits: [], splits: [], exercises: [],
+};
+let state = load();
+let activeTab = 'today';
+let activeSub = { analytics:'trends' };
+let trendMetric = 'weight', trendRange = 30;
+let viewDate = today();
+let fileHandle = null, saveDebounce = null, suppressNextSave = false, pendingHandle = null;
+
+const IDB_NAME='dashboard-handles', IDB_STORE='handles', IDB_KEY='fileHandle';
+function _openIDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open(IDB_NAME,1); r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function persistHandle(h){ try{ const db=await _openIDB(); await new Promise((res,rej)=>{ const tx=db.transaction(IDB_STORE,'readwrite'); tx.objectStore(IDB_STORE).put(h,IDB_KEY); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }catch(e){} }
+async function loadPersistedHandle(){ try{ const db=await _openIDB(); return await new Promise((res,rej)=>{ const req=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(IDB_KEY); req.onsuccess=()=>res(req.result||null); req.onerror=()=>rej(req.error); }); }catch(e){ return null; } }
+
+async function reloadFromFile(opts){
+  const silent = opts && opts.silent;
+  if (!fileHandle) return false;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')) return false;
+  try{
+    const f = await fileHandle.getFile();
+    let text = await f.text();
+    text = text.replace(/[\0\s]+$/,''); // OneDrive can leave trailing NULs
+    if (!text) return false;
+    const parsed = JSON.parse(text);
+    if (JSON.stringify(parsed) === JSON.stringify(state)) return false;
+    state = parsed;
+    suppressNextSave = true;
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+    render();
+    if (!silent) toast('Synced from file ↻');
+    return true;
+  }catch(e){ console.warn('reloadFromFile failed', e); return false; }
+}
+async function tryRestoreHandle(){
+  const h = await loadPersistedHandle();
+  if (!h) return;
+  try{
+    const perm = h.queryPermission ? await h.queryPermission({mode:'readwrite'}) : 'prompt';
+    if (perm==='granted'){ fileHandle=h; await reloadFromFile({silent:true}); render(); }
+    else if (perm==='prompt'){ pendingHandle=h; armPendingHandleListener(); }
+  }catch(e){}
+}
+function armPendingHandleListener(){
+  const handler = async (ev)=>{
+    if (!pendingHandle) return;
+    const t = ev.target;
+    if (t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+    const h = pendingHandle; pendingHandle=null;
+    try{
+      const perm = await h.requestPermission({mode:'readwrite'});
+      if (perm==='granted'){ fileHandle=h; await reloadFromFile({silent:true}); render(); toast('Folder reconnected ✓'); }
+      else toast('Folder access denied — reconnect via ⚙️');
+    }catch(e){ toast('Reconnect failed — use ⚙️'); }
+    finally{ window.removeEventListener('pointerdown',handler,true); window.removeEventListener('keydown',handler,true); }
+  };
+  window.addEventListener('pointerdown',handler,true);
+  window.addEventListener('keydown',handler,true);
+}
+async function connectFile(){
+  if (!window.showOpenFilePicker){ toast('This browser lacks file access — use Chrome/Edge'); return; }
+  try{
+    const [h] = await window.showOpenFilePicker({ types:[{description:'Dashboard data', accept:{'application/json':['.json']}}] });
+    const perm = await h.requestPermission({mode:'readwrite'});
+    if (perm!=='granted'){ toast('Permission denied'); return; }
+    fileHandle = h;
+    await persistHandle(h);
+    const loaded = await reloadFromFile({silent:true});
+    if (!loaded) save(); // file empty/same — push current state
+    render(); toast('Connected to data file ✓');
+  }catch(e){ if (e.name!=='AbortError') toast('Connect failed'); }
+}
+function load(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); }catch(e){}
+  return structuredClone(DEFAULT_DATA);
+}
+function save(){
+  if (suppressNextSave){ suppressNextSave=false; return; }
+  clearTimeout(saveDebounce);
+  saveDebounce = setTimeout(async ()=>{
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+    if (fileHandle){
+      try{
+        const w = await fileHandle.createWritable();
+        await w.write(JSON.stringify(state,null,2));
+        await w.close();
+      }catch(e){ console.warn('file save failed',e); }
+    }
+  },250);
+}
+
+/* ===================== Utilities ===================== */
+function $(s){ return document.querySelector(s); }
+function gid(){ return Math.random().toString(36).slice(2,10); }
+function today(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function addDays(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtDate(iso){ return new Date(iso+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}); }
+function fmtShort(iso){ return new Date(iso+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function fmtTime(){ return new Date().toTimeString().slice(0,5); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function round1(x){ return Math.round(x*10)/10; }
+function ensureDay(iso){
+  const k = iso || today();
+  if (!state.days[k]){
+    state.days[k] = { water:0, weight:null, bodyFat:null, muscleMass:null, visceralFat:null, bodyWater:null, bmr:null,
+      sleepHours:null, sleepQuality:null, hrv:null, rhr:null, steps:null, spo2:null, activeEnergy:null,
+      energyLevel:null, mood:null, morningReflection:'', eveningReflection:'',
+      whatWentWell:'', whatStruggled:'', planForTomorrow:'',
+      foodEntries:[], exerciseEntries:[], habitCompletions:{}, workoutSession:null, ended:false };
+  }
+  return state.days[k];
+}
+function sortedDayKeys(){ return Object.keys(state.days).sort(); }
+function dayCalories(day){ return (day.foodEntries||[]).reduce((a,f)=>a+(f.calories||0),0); }
+function dayMacro(day,m){ return (day.foodEntries||[]).reduce((a,f)=>a+(f[m]||0),0); }
+function dayBurned(day){ return (state.config.bmrEstimate||0) + (day.exerciseEntries||[]).reduce((a,e)=>a+(e.caloriesBurned||0),0) + (day.activeEnergy||0); }
+function dayVolume(day){
+  if (!day.workoutSession) return null;
+  let v=0, any=false;
+  (day.workoutSession.exercises||[]).forEach(se=>(se.sets||[]).forEach(s=>{ if(s.reps&&s.weight){ v+=s.reps*s.weight; any=true; } }));
+  return any ? v : null;
+}
+function dayBestE1RM(day){
+  if (!day.workoutSession) return null;
+  let best=null;
+  (day.workoutSession.exercises||[]).forEach(se=>(se.sets||[]).forEach(s=>{ if(s.reps&&s.weight){ const e=s.weight*(1+s.reps/30); if(!best||e>best) best=e; } }));
+  return best;
+}
+function habitStreak(id){
+  let streak=0, d=today();
+  const t=ensureDayReadonly(d);
+  // count back from today (or yesterday if today not yet done)
+  if (!(t && t.habitCompletions && t.habitCompletions[id])) d = addDays(d,-1);
+  while (true){
+    const day = state.days[d];
+    if (day && day.habitCompletions && day.habitCompletions[id]){ streak++; d=addDays(d,-1); }
+    else break;
+  }
+  return streak;
+}
+function ensureDayReadonly(iso){ return state.days[iso] || null; }
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2200);
+}
+function computePR(exerciseId){
+  let best=null;
+  Object.entries(state.days).forEach(([d,day])=>{
+    if (!day.workoutSession) return;
+    (day.workoutSession.exercises||[]).forEach(se=>{
+      if (se.exerciseId!==exerciseId) return;
+      (se.sets||[]).forEach(s=>{
+        if (s.reps==null||s.weight==null||s.reps<=0) return;
+        const e1rm = s.weight*(1+s.reps/30);
+        if (!best||e1rm>best.e1rm) best={e1rm,weight:s.weight,reps:s.reps,date:d};
+      });
+    });
+  });
+  if (!best) return null;
+  const ex = state.exercises.find(e=>e.id===exerciseId);
+  const unit = ex&&ex.unit ? ex.unit : 'kg';
+  return { label:`${best.weight}${unit} × ${best.reps}`, weight:best.weight, reps:best.reps, e1rm:best.e1rm.toFixed(1), date:best.date, unit };
+}
+
+/* ===================== Stats / correlation math ===================== */
+function pearson(pairs){
+  const n = pairs.length;
+  if (n < 3) return null;
+  let sx=0,sy=0,sxx=0,syy=0,sxy=0;
+  pairs.forEach(([x,y])=>{ sx+=x; sy+=y; sxx+=x*x; syy+=y*y; sxy+=x*y; });
+  const cov = n*sxy - sx*sy;
+  const den = Math.sqrt((n*sxx-sx*sx)*(n*syy-sy*sy));
+  if (den===0) return null;
+  const r = cov/den;
+  // two-tailed t-test at alpha=0.05
+  const df = n-2;
+  const t = Math.abs(r)*Math.sqrt(df/Math.max(1e-9,1-r*r));
+  const crit = {1:12.71,2:4.30,3:3.18,4:2.78,5:2.57,6:2.45,7:2.36,8:2.31,9:2.26,10:2.23,11:2.20,12:2.18,13:2.16,14:2.14,15:2.13}[df] || (df>=30?1.98:2.09);
+  return { r, n, t, sig: t>crit };
+}
+function linreg(pairs){
+  const n=pairs.length; if(n<2) return null;
+  let sx=0,sy=0,sxx=0,sxy=0;
+  pairs.forEach(([x,y])=>{ sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; });
+  const den = n*sxx-sx*sx; if (den===0) return null;
+  const m=(n*sxy-sx*sy)/den, b=(sy-m*sx)/n;
+  return {m,b};
+}
+function avg(a){ return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null; }
+/* ===================== Metric definitions (trends & correlations) ===================== */
+const METRICS = {
+  weight:      { label:'Weight',        unit:()=>state.config.weightUnit||'lb', get:d=>d.weight },
+  bodyFat:     { label:'Body fat',      unit:()=>'%',    get:d=>d.bodyFat },
+  sleepHours:  { label:'Sleep',         unit:()=>'h',    get:d=>d.sleepHours },
+  sleepQuality:{ label:'Sleep quality', unit:()=>'/10',  get:d=>d.sleepQuality },
+  calories:    { label:'Calories eaten',unit:()=>'kcal', get:d=>{ const c=dayCalories(d); return c>0?c:null; } },
+  protein:     { label:'Protein',       unit:()=>'g',    get:d=>{ const p=dayMacro(d,'protein'); return p>0?p:null; } },
+  water:       { label:'Water',         unit:()=>'oz',   get:d=>d.water>0?d.water:null },
+  mood:        { label:'Mood',          unit:()=>'/10',  get:d=>d.mood },
+  energyLevel: { label:'Energy',        unit:()=>'/10',  get:d=>d.energyLevel },
+  hrv:         { label:'HRV',           unit:()=>'ms',   get:d=>d.hrv },
+  rhr:         { label:'Resting HR',    unit:()=>'bpm',  get:d=>d.rhr },
+  steps:       { label:'Steps',         unit:()=>'',     get:d=>d.steps },
+  volume:      { label:'Training volume',unit:()=>'wt×reps', get:d=>dayVolume(d) },
+  e1rm:        { label:'Best est. 1RM', unit:()=>'',     get:d=>dayBestE1RM(d) },
+};
+function metricSeries(key, rangeDays){
+  const m = METRICS[key], out=[];
+  const start = addDays(today(), -(rangeDays-1));
+  sortedDayKeys().forEach(k=>{
+    if (k < start || k > today()) return;
+    const v = m.get(state.days[k]);
+    if (v!=null && !isNaN(v)) out.push({date:k, v:Number(v)});
+  });
+  return out;
+}
+
+/* ===================== SVG charts ===================== */
+function svgLine(series, opts){
+  opts = opts||{};
+  const W=opts.w||640, H=opts.h||220, P={l:44,r:12,t:14,b:26};
+  if (series.length===0) return '<div class="empty">No data in this range yet</div>';
+  const vals = series.map(p=>p.v);
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if (opts.goal!=null){ lo=Math.min(lo,opts.goal); hi=Math.max(hi,opts.goal); }
+  if (lo===hi){ lo-=1; hi+=1; }
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const X=i=>P.l+(series.length===1?0.5:(i/(series.length-1)))*(W-P.l-P.r);
+  const Y=v=>P.t+(1-(v-lo)/(hi-lo))*(H-P.t-P.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+  // gridlines
+  for (let g=0; g<=3; g++){
+    const v=lo+(hi-lo)*g/3, y=Y(v);
+    s+=`<line x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}" stroke="#262c38" stroke-width="1"/>`;
+    s+=`<text x="${P.l-6}" y="${y+4}" fill="#5a6272" font-size="10" text-anchor="end">${round1(v)}</text>`;
+  }
+  if (opts.goal!=null){
+    s+=`<line x1="${P.l}" y1="${Y(opts.goal)}" x2="${W-P.r}" y2="${Y(opts.goal)}" stroke="#f5b97c" stroke-width="1" stroke-dasharray="4 4"/>`;
+  }
+  // moving average (7-day, by index over present points)
+  if (series.length>=5){
+    const ma = series.map((p,i)=>{ const win=series.slice(Math.max(0,i-6),i+1).map(q=>q.v); return {i, v:avg(win)}; });
+    s+=`<polyline fill="none" stroke="#7c9cf5" stroke-width="1.6" stroke-dasharray="2 3" points="${ma.map(p=>`${X(p.i)},${Y(p.v)}`).join(' ')}"/>`;
+  }
+  s+=`<polyline fill="none" stroke="#6ee7b7" stroke-width="2.2" points="${series.map((p,i)=>`${X(i)},${Y(p.v)}`).join(' ')}"/>`;
+  series.forEach((p,i)=>{ s+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="2.8" fill="#6ee7b7"/>`; });
+  // x labels: first, mid, last
+  const idxs = series.length<=3 ? series.map((_,i)=>i) : [0, Math.floor((series.length-1)/2), series.length-1];
+  [...new Set(idxs)].forEach(i=>{ s+=`<text x="${X(i)}" y="${H-8}" fill="#5a6272" font-size="10" text-anchor="middle">${fmtShort(series[i].date)}</text>`; });
+  s+='</svg>';
+  return s;
+}
+function svgScatter(pairs, xlab, ylab){
+  const W=300, H=190, P={l:36,r:10,t:10,b:26};
+  if (pairs.length<3) return '<div class="empty">Not enough paired data yet</div>';
+  const xs=pairs.map(p=>p[0]), ys=pairs.map(p=>p[1]);
+  let xlo=Math.min(...xs), xhi=Math.max(...xs), ylo=Math.min(...ys), yhi=Math.max(...ys);
+  if (xlo===xhi){ xlo-=1; xhi+=1; } if (ylo===yhi){ ylo-=1; yhi+=1; }
+  const xp=(xhi-xlo)*0.08, yp=(yhi-ylo)*0.1; xlo-=xp; xhi+=xp; ylo-=yp; yhi+=yp;
+  const X=v=>P.l+(v-xlo)/(xhi-xlo)*(W-P.l-P.r);
+  const Y=v=>P.t+(1-(v-ylo)/(yhi-ylo))*(H-P.t-P.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+  s+=`<line x1="${P.l}" y1="${H-P.b}" x2="${W-P.r}" y2="${H-P.b}" stroke="#262c38"/><line x1="${P.l}" y1="${P.t}" x2="${P.l}" y2="${H-P.b}" stroke="#262c38"/>`;
+  const reg = linreg(pairs);
+  if (reg){
+    const x1=xlo+xp, x2=xhi-xp;
+    s+=`<line x1="${X(x1)}" y1="${Y(reg.m*x1+reg.b)}" x2="${X(x2)}" y2="${Y(reg.m*x2+reg.b)}" stroke="#7c9cf5" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  }
+  pairs.forEach(p=>{ s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.4" fill="#6ee7b7" fill-opacity="0.85"/>`; });
+  s+=`<text x="${(P.l+W-P.r)/2}" y="${H-6}" fill="#5a6272" font-size="10" text-anchor="middle">${esc(xlab)}</text>`;
+  s+=`<text x="10" y="${(P.t+H-P.b)/2}" fill="#5a6272" font-size="10" text-anchor="middle" transform="rotate(-90 10 ${(P.t+H-P.b)/2})">${esc(ylab)}</text>`;
+  s+='</svg>';
+  return s;
+}
+
+/* ===================== Correlation pair builders ===================== */
+function pairsSameDay(mx, my, minRange){
+  const out=[], keys=sortedDayKeys();
+  keys.forEach(k=>{
+    const d=state.days[k];
+    const x=METRICS[mx].get(d), y=METRICS[my].get(d);
+    if (x!=null && y!=null && !isNaN(x) && !isNaN(y)) out.push([Number(x),Number(y)]);
+  });
+  return out;
+}
+function pairsLagged(mx, my, lag){ // x from day, y from day+lag
+  const out=[];
+  sortedDayKeys().forEach(k=>{
+    const d=state.days[k], d2=state.days[addDays(k,lag)];
+    if (!d2) return;
+    const x=METRICS[mx].get(d), y=METRICS[my].get(d2);
+    if (x!=null && y!=null && !isNaN(x) && !isNaN(y)) out.push([Number(x),Number(y)]);
+  });
+  return out;
+}
+const CORRELATIONS = [
+  { id:'sleep_vol',   title:'Sleep → workout volume',       x:'sleepHours', y:'volume',      lag:0, xl:'Sleep (h)', yl:'Volume',   why:'Does more sleep the night before mean bigger sessions?' },
+  { id:'sleep_e1rm',  title:'Sleep → strength (est. 1RM)',  x:'sleepHours', y:'e1rm',        lag:0, xl:'Sleep (h)', yl:'Best e1RM', why:'Sleep vs your best lift that day.' },
+  { id:'sleep_mood',  title:'Sleep → mood',                 x:'sleepHours', y:'mood',        lag:0, xl:'Sleep (h)', yl:'Mood /10',  why:'Same-day mood vs last night’s sleep.' },
+  { id:'sleep_energy',title:'Sleep → energy',               x:'sleepHours', y:'energyLevel', lag:0, xl:'Sleep (h)', yl:'Energy /10',why:'Same-day energy vs last night’s sleep.' },
+  { id:'cal_weight',  title:'Calories → next-day weight',   x:'calories',   y:'weight',      lag:1, xl:'kcal',      yl:'Weight',    why:'Yesterday’s intake vs this morning’s scale.' },
+  { id:'water_energy',title:'Water → energy',               x:'water',      y:'energyLevel', lag:0, xl:'Water (oz)',yl:'Energy /10',why:'Hydration vs energy the same day.' },
+  { id:'steps_sleep', title:'Steps → that night’s sleep', x:'steps',   y:'sleepHours',  lag:1, xl:'Steps',     yl:'Sleep (h)', why:'Active days vs how you sleep after.' },
+  { id:'vol_mood',    title:'Training volume → mood',       x:'volume',     y:'mood',        lag:0, xl:'Volume',    yl:'Mood /10',  why:'Do training days lift your mood?' },
+];
+function corrData(c){ return c.lag ? pairsLagged(c.x,c.y,c.lag) : pairsSameDay(c.x,c.y); }
+function describeR(r){
+  const a=Math.abs(r);
+  const strength = a>=0.7?'strong':a>=0.4?'moderate':a>=0.2?'weak':'negligible';
+  return `${strength} ${r>=0?'positive':'negative'}`;
+}
+/* ===================== Weekly insights engine ===================== */
+function windowStats(endISO, days){
+  const keys=[]; for (let i=0;i<days;i++) keys.push(addDays(endISO,-i));
+  const present = keys.map(k=>state.days[k]).filter(Boolean);
+  const grab = fn => { const a=present.map(fn).filter(v=>v!=null&&!isNaN(v)).map(Number); return a; };
+  const cal = present.map(d=>dayCalories(d)).filter(c=>c>0);
+  const workouts = present.filter(d=>dayVolume(d)!=null);
+  return {
+    keys, present,
+    sleep: avg(grab(d=>d.sleepHours)),
+    mood: avg(grab(d=>d.mood)),
+    energy: avg(grab(d=>d.energyLevel)),
+    water: avg(grab(d=>d.water>0?d.water:null)),
+    cal: avg(cal), calDays: cal.length,
+    protein: avg(present.map(d=>dayMacro(d,'protein')).filter(p=>p>0)),
+    weights: grab(d=>d.weight),
+    workoutCount: workouts.length,
+    volume: workouts.reduce((a,d)=>a+dayVolume(d),0),
+    habitPct: (()=>{ if(!state.habits.length||!present.length) return null;
+      let done=0,tot=0; present.forEach(d=>{ state.habits.forEach(h=>{ tot++; if(d.habitCompletions&&d.habitCompletions[h.id]) done++; }); });
+      return tot? done/tot*100 : null; })(),
+    loggedDays: present.filter(d=> dayCalories(d)>0 || d.weight!=null || d.sleepHours!=null || dayVolume(d)!=null || d.water>0 ).length,
+  };
+}
+function fmtDelta(cur, prev, unit, goodDir){
+  if (cur==null) return '';
+  if (prev==null) return '';
+  const d = cur-prev;
+  if (Math.abs(d) < 0.05) return ` <span class="delta-flat">(→ flat vs prior wk)</span>`;
+  const up = d>0;
+  const good = goodDir==='up' ? up : goodDir==='down' ? !up : null;
+  const cls = good==null?'delta-flat':(good?'delta-up':'delta-down');
+  return ` <span class="${cls}">(${up?'▲':'▼'} ${round1(Math.abs(d))}${unit} vs prior wk)</span>`;
+}
+function weeklyInsights(){
+  const cur = windowStats(today(),7);
+  const prev = windowStats(addDays(today(),-7),7);
+  const cfg = state.config;
+  const out=[];
+  const add=(cls,html)=>out.push({cls,html});
+
+  if (cur.sleep!=null){
+    const cls = cur.sleep>=7?'good':(cur.sleep>=6?'warn':'bad');
+    add(cls, `<b>Sleep:</b> averaging ${round1(cur.sleep)}h/night${fmtDelta(cur.sleep,prev.sleep,'h','up')}. ${cur.sleep<7?'Under the 7h mark — this shows up in your other metrics.':'Solid.'}`);
+  } else add('warn','<b>Sleep:</b> no sleep logged this week — log it to unlock sleep correlations.');
+
+  if (cur.cal!=null){
+    const diff = cur.cal - cfg.calorieGoal;
+    const cls = Math.abs(diff)<=150?'good':'warn';
+    add(cls, `<b>Calories:</b> ${Math.round(cur.cal)} kcal/day over ${cur.calDays} logged day${cur.calDays===1?'':'s'} — ${diff>=0?'+':''}${Math.round(diff)} vs your ${cfg.calorieGoal} goal${fmtDelta(cur.cal,prev.cal,' kcal',null)}.`);
+    if (cur.protein!=null) add(cur.protein>=cfg.proteinGoal*0.9?'good':'warn', `<b>Protein:</b> ${Math.round(cur.protein)}g/day vs ${cfg.proteinGoal}g goal${fmtDelta(cur.protein,prev.protein,'g','up')}.`);
+  } else add('warn','<b>Food:</b> nothing logged this week.');
+
+  // weight trend: compare weekly averages
+  if (cur.weights.length && prev.weights.length){
+    const d = avg(cur.weights)-avg(prev.weights);
+    add('good', `<b>Weight:</b> avg ${round1(avg(cur.weights))} ${cfg.weightUnit} (${d>=0?'+':''}${round1(d)} vs prior week).`);
+  } else if (cur.weights.length){
+    add('good', `<b>Weight:</b> avg ${round1(avg(cur.weights))} ${cfg.weightUnit} this week.`);
+  }
+
+  const wd = cur.workoutCount;
+  add(wd>=3?'good':(wd>=1?'warn':'bad'), `<b>Training:</b> ${wd} session${wd===1?'':'s'} this week${prev.workoutCount?fmtDelta(wd,prev.workoutCount,'','up'):''}${cur.volume?`, total volume ${Math.round(cur.volume).toLocaleString()}`:''}.`);
+
+  // PRs in window
+  const weekStart = addDays(today(),-6);
+  const prs=[];
+  state.exercises.forEach(ex=>{ const pr=computePR(ex.id); if (pr && pr.date>=weekStart) prs.push(`${ex.name} ${pr.label}`); });
+  if (prs.length) add('good', `<b>PRs this week:</b> ${esc(prs.join(', '))} 🎉`);
+
+  if (cur.water!=null) add(cur.water>=cfg.waterGoal*0.8?'good':'warn', `<b>Water:</b> ${Math.round(cur.water)} oz/day vs ${cfg.waterGoal} goal${fmtDelta(cur.water,prev.water,'oz','up')}.`);
+  if (cur.habitPct!=null) add(cur.habitPct>=70?'good':'warn', `<b>Habits:</b> ${Math.round(cur.habitPct)}% completion${fmtDelta(cur.habitPct,prev.habitPct,'%','up')}.`);
+  if (cur.mood!=null) add('good', `<b>Mood:</b> ${round1(cur.mood)}/10${fmtDelta(cur.mood,prev.mood,'','up')}${cur.energy!=null?` · <b>Energy:</b> ${round1(cur.energy)}/10${fmtDelta(cur.energy,prev.energy,'','up')}`:''}.`);
+
+  if (cur.loggedDays<5) add('warn', `<b>Logging:</b> only ${cur.loggedDays}/7 days had entries — trends and correlations get sharper with daily logging.`);
+
+  // strongest correlation with enough data
+  let bestC=null;
+  CORRELATIONS.forEach(c=>{
+    const p=corrData(c); const st=pearson(p);
+    if (st && st.n>=6 && (!bestC || Math.abs(st.r)>Math.abs(bestC.st.r))) bestC={c,st};
+  });
+  if (bestC && Math.abs(bestC.st.r)>=0.3){
+    add('good', `<b>Pattern spotted:</b> ${esc(bestC.c.title)} shows a ${describeR(bestC.st.r)} relationship (r=${bestC.st.r.toFixed(2)}, n=${bestC.st.n}${bestC.st.sig?', statistically significant':', not yet significant'}). See Correlations for the chart.`);
+  }
+  return out;
+}
+/* ===================== Render framework ===================== */
+const TABS = [
+  {id:'today', icon:'☀️', label:'Today'},
+  {id:'fitness', icon:'🍽️', label:'Fitness'},
+  {id:'workouts', icon:'🏋️', label:'Workouts'},
+  {id:'health', icon:'❤️', label:'Health'},
+  {id:'analytics', icon:'📈', label:'Insights'},
+];
+function render(){
+  $('#streak-badge').textContent = state.currentStreak ? `🔥 ${state.currentStreak}d` : '';
+  $('#tabbar').innerHTML = TABS.map(t=>`<button class="${activeTab===t.id?'active':''}" onclick="switchTab('${t.id}')"><span class="ti">${t.icon}</span>${t.label}</button>`).join('');
+  const m = $('#main');
+  if (activeTab==='today') m.innerHTML = renderToday();
+  else if (activeTab==='fitness') m.innerHTML = renderFitness();
+  else if (activeTab==='workouts') m.innerHTML = renderWorkouts();
+  else if (activeTab==='health') m.innerHTML = renderHealth();
+  else m.innerHTML = renderAnalytics();
+}
+function switchTab(t){ activeTab=t; render(); window.scrollTo(0,0); }
+function switchSub(s){ activeSub.analytics=s; render(); }
+function mutate(fn){ fn(); save(); render(); }
+function setField(iso, field, val, isNum){
+  mutate(()=>{ const d=ensureDay(iso); d[field] = (val===''||val==null) ? (isNum?null:'') : (isNum?Number(val):val); });
+}
+function setFieldQuiet(iso, field, val, isNum){ // no re-render (for text inputs)
+  const d=ensureDay(iso); d[field] = (val===''||val==null) ? (isNum?null:'') : (isNum?Number(val):val); save();
+}
+function dayNav(){
+  const isToday = viewDate===today();
+  return `<div class="dnav">
+    <button class="btn small" onclick="shiftDay(-1)">←</button>
+    <div><div class="dtitle">${fmtDate(viewDate)}</div>${isToday?'':`<div class="dsub"><a href="#" onclick="jumpToday();return false">jump to today</a></div>`}</div>
+    <button class="btn small" onclick="shiftDay(1)" ${isToday?'disabled style="opacity:.3"':''}>→</button>
+  </div>`;
+}
+function shiftDay(n){ const nd=addDays(viewDate,n); if (nd>today()) return; viewDate=nd; render(); }
+function jumpToday(){ viewDate=today(); render(); }
+
+/* ===================== TODAY ===================== */
+function renderToday(){
+  const d = ensureDay(viewDate);
+  const bottleOz=16, nBottles=Math.max(1,Math.round((state.config.waterGoal||128)/bottleOz));
+  const filled = Math.round((d.water||0)/bottleOz);
+  const habitsHtml = state.habits.length ? state.habits.map(h=>{
+    const done = !!(d.habitCompletions&&d.habitCompletions[h.id]);
+    const st = habitStreak(h.id);
+    return `<div class="habit ${done?'done':''}" onclick="toggleHabit('${h.id}')">
+      <div class="hchk">${done?'✓':''}</div><span>${h.icon||''}</span><span class="hname">${esc(h.name)}</span>
+      ${st>0?`<span class="hstreak">🔥${st}</span>`:''}</div>`;
+  }).join('') : '<div class="empty">No habits yet — add one below</div>';
+  return `${dayNav()}
+  <div class="card"><h2>Habits <button class="btn small" onclick="addHabitPrompt()">+ add</button></h2>${habitsHtml}</div>
+  <div class="card"><h2>Water <span style="text-transform:none;color:var(--text)">${d.water||0} / ${state.config.waterGoal} oz</span></h2>
+    <div class="bottles">${Array.from({length:nBottles},(_,i)=>`<span class="bottle ${i<filled?'full':''}" onclick="setWater(${i})">🥤</span>`).join('')}</div>
+  </div>
+  <div class="card"><h2>Morning check-in</h2>
+    <div class="grid3">
+      <div><label class="fld">Weight (${state.config.weightUnit})</label><input type="number" step="0.1" value="${d.weight??''}" onchange="setField('${viewDate}','weight',this.value,true)"></div>
+      <div><label class="fld">Sleep (h)</label><input type="number" step="0.25" value="${d.sleepHours??''}" onchange="setField('${viewDate}','sleepHours',this.value,true)"></div>
+      <div><label class="fld">Sleep quality /10</label><input type="number" min="1" max="10" value="${d.sleepQuality??''}" onchange="setField('${viewDate}','sleepQuality',this.value,true)"></div>
+      <div><label class="fld">Energy /10</label><input type="number" min="1" max="10" value="${d.energyLevel??''}" onchange="setField('${viewDate}','energyLevel',this.value,true)"></div>
+      <div><label class="fld">Mood /10</label><input type="number" min="1" max="10" value="${d.mood??''}" onchange="setField('${viewDate}','mood',this.value,true)"></div>
+    </div>
+    <div style="margin-top:10px"><label class="fld">Morning reflection</label><textarea onchange="setFieldQuiet('${viewDate}','morningReflection',this.value)">${esc(d.morningReflection)}</textarea></div>
+  </div>
+  <div class="card"><h2>Evening wrap-up</h2>
+    <label class="fld">What went well</label><textarea onchange="setFieldQuiet('${viewDate}','whatWentWell',this.value)">${esc(d.whatWentWell)}</textarea>
+    <label class="fld" style="margin-top:8px">What I struggled with</label><textarea onchange="setFieldQuiet('${viewDate}','whatStruggled',this.value)">${esc(d.whatStruggled)}</textarea>
+    <label class="fld" style="margin-top:8px">Plan for tomorrow</label><textarea onchange="setFieldQuiet('${viewDate}','planForTomorrow',this.value)">${esc(d.planForTomorrow)}</textarea>
+    <div style="margin-top:12px">${d.ended
+      ? `<button class="btn" onclick="reopenDay()">Day ended ✓ — reopen</button>`
+      : `<button class="btn primary" style="width:100%" onclick="endDay()">End day 🔥</button>`}</div>
+  </div>`;
+}
+function toggleHabit(id){ mutate(()=>{ const d=ensureDay(viewDate); d.habitCompletions=d.habitCompletions||{}; d.habitCompletions[id]=!d.habitCompletions[id]; }); }
+function addHabitPrompt(){
+  const name = prompt('Habit name:'); if (!name) return;
+  const icon = prompt('Emoji icon (optional):')||'';
+  mutate(()=>state.habits.push({id:gid(), name, icon, createdAt:today()}));
+}
+function setWater(i){
+  mutate(()=>{ const d=ensureDay(viewDate); const bottleOz=16; const cur=Math.round((d.water||0)/bottleOz);
+    d.water = (i < cur ? i : i+1) * bottleOz; });
+}
+function recomputeStreak(){
+  let streak=0, d=today();
+  if (!(state.days[d]&&state.days[d].ended)) d=addDays(d,-1);
+  while (state.days[d]&&state.days[d].ended){ streak++; d=addDays(d,-1); }
+  state.currentStreak=streak;
+  if (streak>(state.longestStreak||0)) state.longestStreak=streak;
+}
+function endDay(){ mutate(()=>{ ensureDay(viewDate).ended=true; state.lastEndDay=viewDate; recomputeStreak(); }); toast('Day closed 🔥'); }
+function reopenDay(){ mutate(()=>{ ensureDay(viewDate).ended=false; recomputeStreak(); }); }
+/* ===================== FITNESS ===================== */
+function renderFitness(){
+  const d = ensureDay(viewDate), cfg=state.config;
+  const eaten=dayCalories(d), burned=dayBurned(d), net=eaten-burned;
+  const pct=Math.min(1,eaten/cfg.calorieGoal);
+  const R=52, C=2*Math.PI*R;
+  const ring=`<svg width="130" height="130" viewBox="0 0 130 130">
+    <circle cx="65" cy="65" r="${R}" fill="none" stroke="#262c38" stroke-width="11"/>
+    <circle cx="65" cy="65" r="${R}" fill="none" stroke="${eaten>cfg.calorieGoal?'#f5b97c':'#6ee7b7'}" stroke-width="11" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 65 65)"/>
+    <text x="65" y="61" fill="#e8ebf0" font-size="21" font-weight="700" text-anchor="middle">${eaten}</text>
+    <text x="65" y="79" fill="#8b93a3" font-size="10" text-anchor="middle">of ${cfg.calorieGoal} kcal</text></svg>`;
+  const macro=(name,key,goal,color)=>{ const v=Math.round(dayMacro(d,key));
+    return `<div class="macro"><div class="mrow"><span>${name}</span><span>${v} / ${goal}g</span></div>
+    <div class="bar"><div style="width:${Math.min(100,v/goal*100)}%;background:${color}"></div></div></div>`; };
+  const food=(d.foodEntries||[]).map(f=>`<div class="entry"><span class="et">${esc(f.time||'')}</span><span class="en">${esc(f.name)}</span>
+    <span style="color:var(--dim)">${f.calories||0} kcal · ${f.protein||0}P/${f.carbs||0}C/${f.fat||0}F</span>
+    <span class="ex" onclick="delFood('${f.id}')">✕</span></div>`).join('') || '<div class="empty">No food logged</div>';
+  const ex=(d.exerciseEntries||[]).map(e=>`<div class="entry"><span class="et">${esc(e.time||'')}</span><span class="en">${esc(e.name)}</span>
+    <span style="color:var(--dim)">${e.duration?e.duration+' min · ':''}${e.caloriesBurned||0} kcal</span>
+    <span class="ex" onclick="delCardio('${e.id}')">✕</span></div>`).join('') || '<div class="empty">No cardio/activity logged</div>';
+  const wseries = metricSeries('weight',30);
+  return `${dayNav()}
+  <div class="card"><h2>Energy balance</h2>
+    <div class="ring-wrap">${ring}
+      <div style="flex:1">
+        <div class="metric" style="margin-bottom:8px"><div class="metric-label">Burned (BMR+activity)</div><div class="metric-value">${burned}<span class="metric-unit"> kcal</span></div></div>
+        <div class="metric"><div class="metric-label">Net</div><div class="metric-value" style="color:${net<=0?'var(--accent)':'var(--warn)'}">${net>0?'+':''}${net}<span class="metric-unit"> kcal</span></div></div>
+      </div></div></div>
+  <div class="card"><h2>Macros</h2>
+    ${macro('Protein','protein',cfg.proteinGoal,'#6ee7b7')}${macro('Carbs','carbs',cfg.carbsGoal,'#7c9cf5')}${macro('Fat','fat',cfg.fatGoal,'#f5b97c')}</div>
+  <div class="card"><h2>Food log <button class="btn small" onclick="openFoodModal()">+ add</button></h2>${food}</div>
+  <div class="card"><h2>Cardio & activity <button class="btn small" onclick="openCardioModal()">+ add</button></h2>${ex}</div>
+  <div class="card"><h2>Body</h2>
+    <div class="grid3">
+      <div><label class="fld">Weight (${cfg.weightUnit})</label><input type="number" step="0.1" value="${d.weight??''}" onchange="setField('${viewDate}','weight',this.value,true)"></div>
+      <div><label class="fld">Body fat %</label><input type="number" step="0.1" value="${d.bodyFat??''}" onchange="setField('${viewDate}','bodyFat',this.value,true)"></div>
+      <div><label class="fld">Muscle mass</label><input type="number" step="0.1" value="${d.muscleMass??''}" onchange="setField('${viewDate}','muscleMass',this.value,true)"></div>
+      <div><label class="fld">Visceral fat</label><input type="number" step="0.1" value="${d.visceralFat??''}" onchange="setField('${viewDate}','visceralFat',this.value,true)"></div>
+      <div><label class="fld">Body water %</label><input type="number" step="0.1" value="${d.bodyWater??''}" onchange="setField('${viewDate}','bodyWater',this.value,true)"></div>
+      <div><label class="fld">Measured BMR</label><input type="number" value="${d.bmr??''}" onchange="setField('${viewDate}','bmr',this.value,true)"></div>
+    </div>
+    <div style="margin-top:14px">${svgLine(wseries,{goal:null})}</div>
+    <div class="metric-sub" style="text-align:center">Weight — last 30 days (blue dash = 7-day avg)</div></div>`;
+}
+function openFoodModal(){
+  openModal(`<h3>Log food</h3>
+    <label class="fld">Name</label><input id="fm-name" placeholder="e.g. chicken & rice">
+    <div class="grid4" style="margin-top:8px">
+      <div><label class="fld">kcal</label><input id="fm-cal" type="number"></div>
+      <div><label class="fld">Protein g</label><input id="fm-p" type="number"></div>
+      <div><label class="fld">Carbs g</label><input id="fm-c" type="number"></div>
+      <div><label class="fld">Fat g</label><input id="fm-f" type="number"></div></div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="saveFood()">Add</button>`);
+}
+function saveFood(){
+  const name=$('#fm-name').value.trim(); if(!name){ toast('Name required'); return; }
+  const n=id=>Number($(id).value)||0;
+  mutate(()=>ensureDay(viewDate).foodEntries.push({id:gid(), time:fmtTime(), name, calories:n('#fm-cal'), protein:n('#fm-p'), carbs:n('#fm-c'), fat:n('#fm-f')}));
+  closeModal();
+}
+function delFood(id){ mutate(()=>{ const d=ensureDay(viewDate); d.foodEntries=d.foodEntries.filter(f=>f.id!==id); }); }
+function openCardioModal(){
+  openModal(`<h3>Log cardio / activity</h3>
+    <label class="fld">Name</label><input id="cm-name" placeholder="e.g. Run 5k">
+    <div class="grid2" style="margin-top:8px">
+      <div><label class="fld">Duration (min)</label><input id="cm-dur" type="number"></div>
+      <div><label class="fld">Calories burned</label><input id="cm-cal" type="number"></div></div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="saveCardio()">Add</button>`);
+}
+function saveCardio(){
+  const name=$('#cm-name').value.trim(); if(!name){ toast('Name required'); return; }
+  mutate(()=>ensureDay(viewDate).exerciseEntries.push({id:gid(), time:fmtTime(), name, duration:Number($('#cm-dur').value)||0, caloriesBurned:Number($('#cm-cal').value)||0}));
+  closeModal();
+}
+function delCardio(id){ mutate(()=>{ const d=ensureDay(viewDate); d.exerciseEntries=d.exerciseEntries.filter(f=>f.id!==id); }); }
+
+/* ===================== WORKOUTS ===================== */
+function renderWorkouts(){
+  const d = ensureDay(viewDate);
+  const ws = d.workoutSession;
+  let body='';
+  if (!ws){
+    body = `<div class="card"><h2>Start a session</h2><div class="row">
+      ${state.splits.map(s=>`<button class="btn" onclick="startSession('${s.id}')">${esc(s.name)}</button>`).join('')}
+      <button class="btn" onclick="startSession(null)">Custom</button></div></div>`;
+  } else {
+    const split = state.splits.find(s=>s.id===ws.splitId);
+    body = `<div class="card"><h2>${split?esc(split.name):'Custom'} session
+        <button class="btn small danger" onclick="cancelSession()">discard</button></h2>
+      ${ws.exercises.map((se,ei)=>{
+        const ex = state.exercises.find(e=>e.id===se.exerciseId) || {name:se.exerciseId,unit:'kg'};
+        const pr = computePR(se.exerciseId);
+        return `<div style="margin-bottom:16px">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <b style="font-size:14px">${esc(ex.name)}</b>
+            <span>${pr?`<span class="pill ${pr.date===viewDate?'hot':''}" onclick="showHistory('${se.exerciseId}')">PR ${pr.label}${pr.date===viewDate?' 🎉 today!':''}</span>`:''}
+            <span class="pill" onclick="showHistory('${se.exerciseId}')">history</span></span></div>
+          ${(se.sets||[]).map((s,si)=>`<div class="setrow"><span class="sn">${si+1}</span>
+            <input type="number" placeholder="${ex.unit||'kg'}" value="${s.weight??''}" onchange="setSet(${ei},${si},'weight',this.value)">
+            <input type="number" placeholder="reps" value="${s.reps??''}" onchange="setSet(${ei},${si},'reps',this.value)">
+            <span class="ex" onclick="delSet(${ei},${si})">✕</span></div>`).join('')}
+          <button class="btn small" onclick="addSet(${ei})">+ set</button></div>`;
+      }).join('')}
+      <div class="row"><select id="add-ex-sel" style="flex:1">${state.exercises.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
+      <button class="btn small" onclick="addExToSession()">+ exercise</button></div></div>`;
+  }
+  return `${dayNav()}${body}
+  <div class="card"><h2>Exercise library <button class="btn small" onclick="addExercisePrompt()">+ new</button></h2>
+    ${state.splits.map(s=>`<div style="margin-bottom:8px"><span class="metric-label">${esc(s.name)}</span><div>
+      ${state.exercises.filter(e=>e.splitId===s.id).map(e=>{ const pr=computePR(e.id);
+        return `<span class="pill" onclick="showHistory('${e.id}')">${esc(e.name)}${pr?` · ${pr.label}`:''}</span>`; }).join('')||'<span class="empty">none</span>'}
+    </div></div>`).join('')}</div>`;
+}
+function startSession(splitId){
+  mutate(()=>{ const split=state.splits.find(s=>s.id===splitId);
+    ensureDay(viewDate).workoutSession = { splitId, exercises:(split?split.exerciseIds:[]).map(id=>({exerciseId:id, sets:[]})) }; });
+}
+function cancelSession(){ if(!confirm('Discard this session?')) return; mutate(()=>{ ensureDay(viewDate).workoutSession=null; }); }
+function addSet(ei){ mutate(()=>{ ensureDay(viewDate).workoutSession.exercises[ei].sets.push({reps:null,weight:null}); }); }
+function delSet(ei,si){ mutate(()=>{ ensureDay(viewDate).workoutSession.exercises[ei].sets.splice(si,1); }); }
+function setSet(ei,si,k,v){
+  const prevPR = computePR(ensureDay(viewDate).workoutSession.exercises[ei].exerciseId);
+  mutate(()=>{ ensureDay(viewDate).workoutSession.exercises[ei].sets[si][k] = v===''?null:Number(v); });
+  const exId = ensureDay(viewDate).workoutSession.exercises[ei].exerciseId;
+  const newPR = computePR(exId);
+  if (newPR && newPR.date===viewDate && (!prevPR || newPR.e1rm>prevPR.e1rm)){
+    const ex=state.exercises.find(e=>e.id===exId);
+    toast(`🎉 New PR — ${ex?ex.name:exId} ${newPR.label}`);
+  }
+}
+function addExToSession(){
+  const id=$('#add-ex-sel').value;
+  mutate(()=>{ const ws=ensureDay(viewDate).workoutSession; if(!ws.exercises.some(e=>e.exerciseId===id)) ws.exercises.push({exerciseId:id,sets:[]}); });
+}
+function addExercisePrompt(){
+  const name=prompt('Exercise name:'); if(!name) return;
+  const splitNames = state.splits.map(s=>s.name).join(' / ');
+  const sp = prompt(`Split (${splitNames}):`);
+  const split = state.splits.find(s=>s.name.toLowerCase()===(sp||'').toLowerCase().trim());
+  const unit = prompt('Unit (kg / lb / sec):','lb')||'lb';
+  mutate(()=>{ const id=gid(); state.exercises.push({id, name, splitId:split?split.id:null, unit});
+    if (split) split.exerciseIds.push(id); });
+}
+function showHistory(exId){
+  const ex = state.exercises.find(e=>e.id===exId)||{name:exId,unit:'kg'};
+  const hist=[];
+  sortedDayKeys().forEach(k=>{ const day=state.days[k]; if(!day.workoutSession) return;
+    (day.workoutSession.exercises||[]).forEach(se=>{ if(se.exerciseId!==exId) return;
+      let best=null; (se.sets||[]).forEach(s=>{ if(s.reps&&s.weight){ const e=s.weight*(1+s.reps/30); if(!best||e>best.e) best={e,w:s.weight,r:s.reps}; } });
+      if (best) hist.push({date:k, v:best.e, w:best.w, r:best.r}); }); });
+  const series = hist.map(h=>({date:h.date, v:round1(h.v)}));
+  openModal(`<h3>${esc(ex.name)} — history</h3>
+    ${series.length?svgLine(series,{}):'<div class="empty">No logged sets yet</div>'}
+    ${series.length?'<div class="metric-sub" style="text-align:center;margin-bottom:10px">Estimated 1RM per session (Epley)</div>':''}
+    ${hist.slice().reverse().map(h=>`<div class="entry"><span class="et">${fmtShort(h.date)}</span><span class="en">${h.w}${ex.unit||'kg'} × ${h.r}</span><span style="color:var(--dim)">e1RM ${round1(h.v)}</span></div>`).join('')}
+    <button class="btn" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`);
+}
+/* ===================== HEALTH ===================== */
+function renderHealth(){
+  const d = ensureDay(viewDate);
+  const avg7 = key => { const s=metricSeries(key,7); return s.length?round1(avg(s.map(p=>p.v))):null; };
+  const fields = [
+    ['sleepHours','Sleep (h)','0.25'],['sleepQuality','Sleep quality /10','1'],['hrv','HRV (ms)','1'],['rhr','Resting HR','1'],
+    ['steps','Steps','1'],['spo2','SpO₂ %','0.1'],['activeEnergy','Active energy kcal','1'],['energyLevel','Energy /10','1'],['mood','Mood /10','1']];
+  const summary=[['sleepHours','Sleep','h'],['hrv','HRV','ms'],['rhr','RHR','bpm'],['mood','Mood','/10'],['energyLevel','Energy','/10'],['steps','Steps','']];
+  return `${dayNav()}
+  <div class="card"><h2>7-day averages</h2><div class="grid3">
+    ${summary.map(([k,l,u])=>{ const v=avg7(k);
+      return `<div class="metric"><div class="metric-label">${l}</div><div class="metric-value">${v!=null?v:'—'}<span class="metric-unit">${v!=null?' '+u:''}</span></div></div>`; }).join('')}
+  </div></div>
+  <div class="card"><h2>Log for this day</h2><div class="grid3">
+    ${fields.map(([k,l,st])=>`<div><label class="fld">${l}</label><input type="number" step="${st}" value="${d[k]??''}" onchange="setField('${viewDate}','${k}',this.value,true)"></div>`).join('')}
+  </div></div>
+  <div class="card"><h2>Sleep — last 30 days</h2>${svgLine(metricSeries('sleepHours',30),{goal:7})}
+  <div class="metric-sub" style="text-align:center">Orange dash = 7h target · blue dash = 7-day avg</div></div>`;
+}
+
+/* ===================== ANALYTICS (Trends / Correlations / Insights / Stats) ===================== */
+function renderAnalytics(){
+  const sub = activeSub.analytics;
+  const tabs = [['trends','Trends'],['corr','Correlations'],['insights','Weekly insights'],['stats','Lifetime']];
+  let body='';
+  if (sub==='trends') body=renderTrends();
+  else if (sub==='corr') body=renderCorr();
+  else if (sub==='insights') body=renderInsights();
+  else body=renderStats();
+  return `<div class="subtabs">${tabs.map(([id,l])=>`<button class="${sub===id?'active':''}" onclick="switchSub('${id}')">${l}</button>`).join('')}</div>${body}`;
+}
+function renderTrends(){
+  const m=METRICS[trendMetric];
+  const series=metricSeries(trendMetric,trendRange);
+  const vals=series.map(p=>p.v);
+  const goals={ calories:state.config.calorieGoal, protein:state.config.proteinGoal, water:state.config.waterGoal, sleepHours:7, steps:state.config.stepsGoal, bodyFat:state.config.bodyFatGoal };
+  const first=vals[0], last=vals[vals.length-1];
+  return `<div class="card"><h2>Trend explorer</h2>
+    <div class="grid2" style="margin-bottom:12px">
+      <select onchange="trendMetric=this.value;render()">${Object.entries(METRICS).map(([k,mm])=>`<option value="${k}" ${k===trendMetric?'selected':''}>${mm.label}</option>`).join('')}</select>
+      <select onchange="trendRange=Number(this.value);render()">${[7,30,90].map(r=>`<option value="${r}" ${r===trendRange?'selected':''}>Last ${r} days</option>`).join('')}</select>
+    </div>
+    ${svgLine(series,{goal:goals[trendMetric]??null})}
+    ${series.length?`<div class="grid3" style="margin-top:12px">
+      <div class="metric"><div class="metric-label">Average</div><div class="metric-value">${round1(avg(vals))}<span class="metric-unit"> ${m.unit()}</span></div></div>
+      <div class="metric"><div class="metric-label">Min → Max</div><div class="metric-value" style="font-size:16px">${round1(Math.min(...vals))} → ${round1(Math.max(...vals))}</div></div>
+      <div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:16px">${first!=null?`${last-first>=0?'+':''}${round1(last-first)}`:'—'}</div><div class="metric-sub">first vs last logged</div></div>
+    </div>`:''}
+    <div class="metric-sub" style="margin-top:8px">${series.length} logged days in range · blue dash = 7-day moving average${goals[trendMetric]!=null?' · orange dash = goal':''}</div>
+  </div>`;
+}
+function renderCorr(){
+  const cards = CORRELATIONS.map(c=>{
+    const pairs=corrData(c), st=pearson(pairs);
+    let verdict;
+    if (!st) verdict = `<span style="color:var(--faint)">needs ≥3 paired days (have ${pairs.length})</span>`;
+    else verdict = `<span class="corr-r" style="color:${Math.abs(st.r)>=0.4?(st.r>0?'var(--accent)':'var(--bad)'):'var(--dim)'}">r = ${st.r.toFixed(2)}</span>`;
+    return `<div class="corr-card">
+      <div class="corr-head"><span class="corr-title">${esc(c.title)}</span>${verdict}</div>
+      <div class="corr-sub">${esc(c.why)}${st?` · ${describeR(st.r)} · n=${st.n} · ${st.sig?'<b style="color:var(--accent)">significant (p&lt;0.05)</b>':'not yet significant — keep logging'}`:''}</div>
+      ${svgScatter(pairs, c.xl, c.yl)}
+    </div>`;
+  }).join('');
+  return `<div class="card"><h2>Correlations</h2>
+    <div class="corr-sub" style="margin-bottom:12px">Pearson correlation across all your logged days. Dashed line = best-fit trend. Correlation ≠ causation — treat these as hypotheses to test.</div>
+    ${cards}</div>`;
+}
+function renderInsights(){
+  const items = weeklyInsights();
+  return `<div class="card"><h2>This week (last 7 days vs prior 7)</h2>
+    ${items.length?items.map(i=>`<div class="insight ${i.cls}">${i.html}</div>`).join(''):'<div class="empty">Log a few days to generate insights</div>'}
+    <div class="metric-sub" style="margin-top:10px">Auto-generated from your data every time you open this tab.</div></div>`;
+}
+function renderStats(){
+  const keys=sortedDayKeys();
+  const totFood=keys.reduce((a,k)=>a+(state.days[k].foodEntries||[]).length,0);
+  const totWork=keys.filter(k=>dayVolume(state.days[k])!=null).length;
+  const totVol=keys.reduce((a,k)=>a+(dayVolume(state.days[k])||0),0);
+  const totWater=keys.reduce((a,k)=>a+(state.days[k].water||0),0);
+  const prs = state.exercises.map(e=>({e, pr:computePR(e.id)})).filter(x=>x.pr);
+  return `<div class="card"><h2>Lifetime</h2><div class="grid3">
+      <div class="metric"><div class="metric-label">Days tracked</div><div class="metric-value">${keys.length}</div><div class="metric-sub">since ${state.startDate||keys[0]||'—'}</div></div>
+      <div class="metric"><div class="metric-label">Day streak</div><div class="metric-value">${state.currentStreak}</div><div class="metric-sub">longest: ${state.longestStreak}</div></div>
+      <div class="metric"><div class="metric-label">Meals logged</div><div class="metric-value">${totFood}</div></div>
+      <div class="metric"><div class="metric-label">Workouts</div><div class="metric-value">${totWork}</div></div>
+      <div class="metric"><div class="metric-label">Total volume</div><div class="metric-value" style="font-size:17px">${Math.round(totVol).toLocaleString()}</div></div>
+      <div class="metric"><div class="metric-label">Water drunk</div><div class="metric-value" style="font-size:17px">${(totWater/128).toFixed(1)}<span class="metric-unit"> gal</span></div></div>
+    </div></div>
+  <div class="card"><h2>Personal records</h2>
+    ${prs.length?prs.map(({e,pr})=>`<div class="entry"><span class="en">${esc(e.name)}</span><b>${pr.label}</b><span class="et">${fmtShort(pr.date)}</span></div>`).join(''):'<div class="empty">No PRs yet — log some sets</div>'}</div>`;
+}
+
+/* ===================== Modal & settings ===================== */
+function openModal(html){ $('#modal-root').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modal-root').innerHTML=''; }
+function openSettings(){
+  const c=state.config;
+  const f=(k,l)=>`<div><label class="fld">${l}</label><input id="cfg-${k}" type="number" value="${c[k]??''}"></div>`;
+  openModal(`<h3>Settings</h3>
+    <div class="card" style="margin-bottom:12px"><h2>Data file</h2>
+      <div style="font-size:13px;color:var(--dim);margin-bottom:10px">${fileHandle?'Connected to <b>dashboard-data.json</b> ✓ — auto-saves on every change.':'Not connected — data lives in this browser only.'}</div>
+      <button class="btn primary" onclick="connectFile()">${fileHandle?'Reconnect':'Connect'} dashboard-data.json</button>
+      <button class="btn" style="margin-left:6px" onclick="reloadFromFile().then(r=>{if(!r)toast('Already in sync')})">Pull from file now</button></div>
+    <div class="grid2">
+      ${f('calorieGoal','Calorie goal')}${f('proteinGoal','Protein g')}${f('carbsGoal','Carbs g')}${f('fatGoal','Fat g')}
+      ${f('waterGoal','Water oz')}${f('bodyFatGoal','Body fat % goal')}${f('bmrEstimate','BMR estimate')}${f('stepsGoal','Steps goal')}</div>
+    <div style="margin-top:10px"><label class="fld">Weight unit</label>
+      <select id="cfg-weightUnit"><option ${c.weightUnit==='lb'?'selected':''}>lb</option><option ${c.weightUnit==='kg'?'selected':''}>kg</option></select></div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="saveSettings()">Save</button>`);
+}
+function saveSettings(){
+  mutate(()=>{ ['calorieGoal','proteinGoal','carbsGoal','fatGoal','waterGoal','bodyFatGoal','bmrEstimate','stepsGoal'].forEach(k=>{
+      const v=$('#cfg-'+k).value; state.config[k]= v===''?null:Number(v); });
+    state.config.weightUnit = $('#cfg-weightUnit').value; });
+  closeModal(); toast('Settings saved');
+}
+
+/* ===================== Boot ===================== */
+$('#btn-settings').onclick=openSettings;
+$('#btn-sync').onclick=()=>reloadFromFile().then(r=>{ if(!r) toast('Already in sync'); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) reloadFromFile({silent:true}); });
+window.addEventListener('focus',()=>reloadFromFile({silent:true}));
+setInterval(()=>reloadFromFile({silent:true}), 45000);
+// midnight rollover: if the app sits open past midnight, snap Today view to the new day
+setInterval(()=>{ const t=today(); if (viewDate>t===false && viewDate!==t && addDays(viewDate,1)===t && activeTab==='today'){ viewDate=t; render(); } }, 60000);
+if (!state.startDate) state.startDate=today();
+recomputeStreak();
+render();
+tryRestoreHandle();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
